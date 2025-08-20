@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Class Finder - CSE 2B</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📚 Class Finder - CSE 2B</h1>
+  <p>Select <b>Day</b> and <b>Time</b> to check your class:</p>
+  
+  <select id="dayInput">
+    <option value="">--Select Day--</option>
+    <option>Monday</option>
+    <option>Tuesday</option>
+    <option>Wednesday</option>
+    <option>Thursday</option>
+    <option>Friday</option>
+  </select>
+  
+    <!-- time wrapper: input (type=time) + label acting as placeholder -->
+  <div class="time-wrapper" style="display:inline-block; margin-left:8px;">
+    <input id="timeInput" type="time" aria-label="Select time">
+    <label for="timeInput" class="time-placeholder" id="timePlaceholder"> <--Select Time </label>
+  </div>
+         <button onclick="findClass()">Find Class</button>
+
+  <div class="result" id="result"></div>
+
+  <script>
+    // Routine Data (Day → Periods with time, subject, faculty)
+    const routine = {
+      "Monday": [
+        { start: "09:00", end: "09:50", subject: "PCC-CS302 Computer Organisation", faculty: "RAJAT SUBHRA NANDI" },
+        { start: "09:50", end: "12:20", subject: "IT Workshop (GR-1)<br>PCC-CS392 Computer Organisation Lab (GR-2)", faculty: "SATYAM SIR(GR-1)<br>RAJAT SUBHRA NANDI(GR-2)" },
+        { start: "12:20", end: "13:00", subject: "LUNCH BREAK", faculty: "NA" },
+        { start: "13:00", end: "13:50", subject: "ESC301 Analog & Digital Electronics", faculty: "SRM" },
+        { start: "13:50", end: "14:40", subject: "BSC301 Mathematics-III (Buffer/Remedial)", faculty: "KAUSHIK NANDI" },
+        { start: "14:40", end: "16:20", subject: "TPO General Aptitude", faculty: "—" },
+      ],
+      "Tuesday": [
+        { start: "09:00", end: "11:30", subject: "PCC-CS391 Data Structure & Algorithms Lab (GR-1)<br>ESC391 Analog & Digital Lab (GR-2)", faculty: "PARAMITA DAS(GR-1)<br>LAB ASSISTANT SIR(GR-2)" },
+        { start: "11:30", end: "12:20", subject: "HSMC301 Economics for Engineers", faculty: "MILI MITRA ROY" },
+        { start: "12:20", end: "13:00", subject: "LUNCH BREAK", faculty: "—" },
+        { start: "13:00", end: "13:50", subject: "PCC-CS301 Data Structure & Algorithms", faculty: "PARAMITA DAS" },
+        { start: "13:50", end: "14:40", subject: "ESC301 Analog & Digital Electronics", faculty: "SUBHADEEP ROBIN MAJUMDAR" },
+        { start: "14:40", end: "15:30", subject: "PCC-CS302 Computer Organisation", faculty: "RAJAT SUBHRA NANDI" },
+        { start: "03:30", end: "04:20", subject: "PCC-CS301 Data Structure & Algorithms (Buffer)", faculty: "PARAMITA DAS" }
+      ],
+      "Wednesday": [
+        { start: "09:00", end: "09:50", subject: "BSC301 Mathematics-III", faculty: "KAUSHIK NANDI" },
+        { start: "09:50", end: "10:40", subject: "ESC301 Analog & Digital Electronics", faculty: "SUBHADEEP ROBIN MAJUMDAR" },
+        { start: "10:40", end: "11:30", subject: "PCC-CS301 Data Structure & Algorithms", faculty: "PARAMITA DAS" },
+        { start: "11:30", end: "12:20", subject: "HSMC301 Economics for Engineers", faculty: "PRADIP MONDAL" },
+        { start: "12:20", end: "13:00", subject: "LUNCH BREAK", faculty: "—" },
+        { start: "13:00", end: "15:30", subject: "PCC-CS392 Computer Organisation Lab (GR-1)<br>PCC-CS393 IT Workshop (GR-2)", faculty: "RAJAT SUBHRA NANDI(GR-1)<br>SATYAM SIR (GR-2)" },
+        { start: "15:30", end: "16:20", subject: "Tutorial", faculty: "—" }
+      ],
+      "Thursday": [
+        { start: "09:00", end: "09:50", subject: "BSC301 Mathematics-III", faculty: "KAUSHIK NANDI" },
+        { start: "09:50", end: "10:40", subject: "HSMC301 Economics for Engineers", faculty: "MILI MITRA ROY/PRADIP MONDAL" },
+        { start: "10:40", end: "11:30", subject: "PCC-CS302 Computer Organisation", faculty: "RAJAT SUBHRA NANDI" },
+        { start: "11:30", end: "12:20", subject: "Mentoring", faculty: "—" },
+        { start: "12:20", end: "13:00", subject: "LUNCH BREAK", faculty: "—" },
+        { start: "13:00", end: "16:20", subject: "Library", faculty: "—" },
+      ],
+      "Friday": [
+        { start: "09:00", end: "09:50", subject: "PCC-CS301 Data Structure & Algorithms", faculty: "PARAMITA DAS" },
+        { start: "09:50", end: "12:20", subject: "ESC391 Analog & Digital Lab (GR-1)<br>PCC-CS391 Data Structure & Algorithms Lab (GR-2)", faculty: "LAB ASSISTANT SIR(GR-1)<br>PARAMITA DAS(GR-2)" },
+        { start: "12:20", end: "13:00", subject: "LUNCH BREAK", faculty: "—" },
+        { start: "13:00", end: "13:50", subject: "BSC301 Mathematics-III", faculty: "KAUSHIK NANDI" },
+        { start: "13:50", end: "14:40", subject: "Soft Skills", faculty: "ANUSRIYA MUKHERJEE" },
+        { start: "14:40", end: "15:30", subject: "ESC301 Analog & Digital Electronics (Buffer)", faculty: "SUBHADEEP ROBIN MAJUMDAR" },
+        { start: "15:30", end: "16:20", subject: "Backlog/Remedial (BSM101 Engineering Maths)", faculty: "—" }
+      ]
+    };
+
+    function findClass() {
+      let day = document.getElementById("dayInput").value;
+      let input = document.getElementById("timeInput").value;
+
+      if (!day || !input) {
+        document.getElementById("result").innerHTML = "⏳ Please select both Day and Time!";
+        return;
+      }
+
+      let [hour, minute] = input.split(":").map(Number);
+      let selected = hour * 60 + minute;
+
+      // College open timings in minutes
+      let open = 9 * 60; // 9:00 AM
+      let close = 16 * 60 + 20; // 4:20 PM
+
+      if (selected < open || selected > close) {
+        document.getElementById("result").innerHTML = "🚪 College is closed at this time!";
+        return;
+      }
+
+      let todayRoutine = routine[day];
+      for (let cls of todayRoutine) {
+        let [sh, sm] = cls.start.split(":").map(Number);
+        let [eh, em] = cls.end.split(":").map(Number);
+        let startMins = sh * 60 + sm;
+        let endMins = eh * 60 + em;
+
+        if (selected >= startMins && selected <= endMins) {
+          document.getElementById("result").innerHTML = 
+            `<b>⏰ ${cls.start} - ${cls.end}</b><br>
+             📖 Class: ${cls.subject}<br>
+             👨‍🏫 Faculty: ${cls.faculty}`;
+          return;
+        }
+      }
+
+      document.getElementById("result").innerHTML = "No class scheduled at this time.";
+    }
+  </script>
+
+  <footer style="margin-top:30px; font-size:14px; color:#555;">
+    Made by Abul Irfan Karim
+  </footer>
+
+</body>
+</html>
